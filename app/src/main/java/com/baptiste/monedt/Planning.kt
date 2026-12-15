@@ -411,7 +411,7 @@ private fun DayStrip(mon: LocalDate, dayCount: Int, today: LocalDate, week: List
                             .then(if (d == today) Modifier.border(2.dp, Color.White, CircleShape) else Modifier),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("${d.dayOfMonth}", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = lerp(Color.White, accent, near))
+                        Text("${d.dayOfMonth}", fontWeight = if (near > 0.5f) FontWeight.Bold else FontWeight.Normal, fontSize = 17.sp, color = lerp(Color.White, accent, near))
                     }
                     Box(Modifier.padding(top = 3.dp).size(5.dp).clip(CircleShape).background(if (has) Color.White else Color.Transparent))
                 }
@@ -468,6 +468,21 @@ fun DayList(day: LocalDate, week: List<Ade.Ev>, onClick: (Ade.Ev) -> Unit) {
                 if (gap > 0) item { PauseLabel(gap) }
             }
             item { EventCard(ev, now) { onClick(ev) } }
+        }
+        // Repère de l'heure actuelle une fois le dernier cours terminé
+        if (list.isNotEmpty() && day == now.toLocalDate() && now.toLocalTime() >= list.last().end) item {
+            val c = MaterialTheme.colorScheme.primary
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 14.dp, vertical = 5.dp)) {
+                    Text(now.toLocalTime().format(hm), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.size(12.dp).clip(CircleShape).background(c))
+                Box(Modifier.width(36.dp).height(2.dp).background(c))
+                Spacer(Modifier.width(10.dp))
+                Text("Fin des cours pour aujourd'hui", color = c, style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+            }
         }
         item { Spacer(Modifier.height(96.dp)) }
     }

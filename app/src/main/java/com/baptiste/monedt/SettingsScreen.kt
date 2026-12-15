@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import java.io.File
+import kotlin.math.roundToInt
 
 fun bgFile(ctx: android.content.Context) = File(ctx.filesDir, "background.jpg")
 
@@ -164,8 +165,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                     .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(24.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (bg != null) Image(bg.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else Text("Aucune image : fond uni", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (bg != null) {
+                    // Aperçu : l'image sous le voile, avec un texte d'exemple pour juger la lisibilité.
+                    Image(bg.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = Prefs.veil)))
+                    Text("Texte d'exemple", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.onBackground)
+                } else Text("Aucune image : fond uni", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton({ picker.launch("image/*") }) {
@@ -174,6 +179,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                     Text("Choisir une image")
                 }
                 if (bg != null) TextButton({ bgFile(ctx).delete(); Prefs.bgVersion++; Prefs.save() }) { Text("Retirer") }
+            }
+            if (bg != null) {
+                Text("Voile de lisibilité : ${(Prefs.veil * 100).roundToInt()} %", Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleMedium)
+                Slider(Prefs.veil, { Prefs.veil = it }, onValueChangeFinished = { Prefs.save() })
+                Text("Plus le voile est fort, plus le texte reste lisible sur l'image.",
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             SectionTitle("Emploi du temps")

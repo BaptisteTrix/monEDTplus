@@ -67,7 +67,7 @@ fun headerBrush(): Brush {
     val p = if (Prefs.dynamic && Build.VERSION.SDK_INT >= 31) MaterialTheme.colorScheme.primary else Prefs.seed
     // En mode sombre l'en-tête est nettement plus sombre (comme l'ancienne app)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    return if (dark) Brush.verticalGradient(listOf(lerp(p, Color.Black, 0.6f), lerp(p, Color.Black, 0.8f)))
+    return if (dark) Brush.verticalGradient(listOf(lerp(p, Color.Black, 0.4f), lerp(p, Color.Black, 0.6f)))
     else Brush.verticalGradient(listOf(lerp(p, Color.White, 0.12f), lerp(p, Color.Black, 0.38f)))
 }
 

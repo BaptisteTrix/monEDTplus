@@ -274,12 +274,10 @@ fun PlanningView(
                             Icon(Icons.Default.ArrowDropDown, null, tint = Color.White)
                         }
                         val lr = state.lastRefresh
-                        Text(
+                        FitSubtitle(
                             subtitle ?: if (lr == null) "Chargement…" else "Actualisé " +
                                 (if (lr.toLocalDate() == today) "aujourd'hui" else "le ${lr.format(DateTimeFormatter.ofPattern("d/MM"))}") +
                                 " à ${lr.format(hm)}",
-                            color = Color.White.copy(alpha = .85f), style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
                     IconButton({ weekMode = !weekMode }) {
@@ -353,6 +351,17 @@ private fun FitText(text: String, modifier: Modifier = Modifier) {
         text, modifier, fontSize = size.sp, fontWeight = FontWeight.Medium, color = Color.White,
         maxLines = 1, softWrap = true, overflow = TextOverflow.Clip,
         onTextLayout = { if (it.hasVisualOverflow && size > 14f) size = max(14f, size - 1f) },
+    )
+}
+
+/** Sous-titre de l'en-tête (« Actualisé aujourd'hui à 19:42 ») : rétrécit pour s'afficher en entier au lieu d'être coupé par « … ». */
+@Composable
+private fun FitSubtitle(text: String) {
+    var size by remember(text) { mutableFloatStateOf(14f) }
+    Text(
+        text, fontSize = size.sp, color = Color.White.copy(alpha = .85f),
+        maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+        onTextLayout = { if (it.hasVisualOverflow && size > 9f) size = max(9f, size - 0.5f) },
     )
 }
 

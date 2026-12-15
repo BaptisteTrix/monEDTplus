@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
@@ -26,8 +27,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -221,14 +224,29 @@ fun PlanningView(
         if (weekMode) { val p = weekPageOf(selected, today); if (weekPager.currentPage != p) weekPager.scrollToPage(p) }
         else { val p = dayPageOf(selected, today); if (dayPager.currentPage != p) dayPager.scrollToPage(p) }
     }
-    fun go(d: LocalDate) {
+    fun go(d: LocalDate, smooth: Boolean = false) {
         scope.launch {
             val pager = if (weekMode) weekPager else dayPager
             val p = if (weekMode) weekPageOf(d, today) else dayPageOf(d, today)
             if (p != pager.currentPage) {
-                if (abs(p - pager.currentPage) > 3) pager.scrollToPage(p) else pager.animateScrollToPage(p)
+                if (abs(p - pager.currentPage) > 3 && !smooth) pager.scrollToPage(p) else pager.animateScrollToPage(p)
             }
         }
+    }
+    // Glisser sur le bandeau des jours : semaine suivante (vers la gauche) ou précédente (vers la droite),
+    // en retombant sur le même jour de la semaine (jeudi → jeudi).
+    val swipeThreshold = with(LocalDensity.current) { 40.dp.toPx() }
+    val weekSwipe = Modifier.pointerInput(Unit) {
+        var total = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { total = 0f },
+            onDragEnd = {
+                if (total <= -swipeThreshold) go(selected.plusWeeks(1), smooth = true)
+                else if (total >= swipeThreshold) go(selected.minusWeeks(1), smooth = true)
+            },
+            onDragCancel = { total = 0f },
+            onHorizontalDrag = { _, dx -> total += dx },
+        )
     }
     val week = state.cache[mon]
     val dayCount = if (Prefs.weekend || week?.any { it.date.dayOfWeek.value >= 6 } == true) 7 else 5
@@ -307,7 +325,7 @@ fun PlanningView(
                 if (weekMode) {
                     val n = week?.size ?: 0
                     val mins = week?.sumOf { it.minutes() } ?: 0
-                    Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(weekSwipe.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton({ go(selected.minusWeeks(1)) }) { Icon(Icons.Default.KeyboardArrowLeft, "Précédente", tint = Color.White) }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("Semaine ${mon.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)}", style = MaterialTheme.typography.titleLarge,
@@ -320,7 +338,7 @@ fun PlanningView(
                 } else {
                     val f = dayPager.currentPage + dayPager.currentPageOffsetFraction
                     val idx = (today.toEpochDay() + (f - DAY_CENTER) - mon.toEpochDay()).toFloat()
-                    DayStrip(mon, dayCount, today, week, idx) { go(it) }
+                    Box(weekSwipe) { DayStrip(mon, dayCount, today, week, idx) { go(it) } }
                 }
             }
             // ---- Corps : on glisse à gauche pour le jour (ou la semaine) suivant, à droite pour le précédent

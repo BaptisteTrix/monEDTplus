@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
 fun schemeFor(seed: Color, dark: Boolean): ColorScheme {
@@ -34,13 +35,15 @@ fun schemeFor(seed: Color, dark: Boolean): ColorScheme {
         primaryContainer = lerp(seed, b, 0.45f), onPrimaryContainer = lerp(seed, w, 0.85f),
         secondary = lerp(seed, w, 0.6f), onSecondary = lerp(seed, b, 0.7f),
         secondaryContainer = lerp(seed, b, 0.55f), onSecondaryContainer = lerp(seed, w, 0.85f),
-        background = lerp(seed, b, 0.93f), onBackground = Color(0xFFE8E1E4),
-        surface = lerp(seed, b, 0.93f), onSurface = Color(0xFFE8E1E4),
-        surfaceVariant = lerp(seed, b, 0.8f), onSurfaceVariant = Color(0xFFCFC4C8),
-        surfaceContainerLowest = lerp(seed, b, 0.96f), surfaceContainerLow = lerp(seed, b, 0.91f),
-        surfaceContainer = lerp(seed, b, 0.88f), surfaceContainerHigh = lerp(seed, b, 0.85f),
-        surfaceContainerHighest = lerp(seed, b, 0.82f),
-        outline = Color(0xFF988E93), outlineVariant = lerp(seed, b, 0.6f),
+        // Mode sombre comme l'ancienne app : fond bleu nuit neutre, cartes un cran plus claires
+        // (la couleur choisie ne sert qu'aux accents et à l'en-tête).
+        background = Color(0xFF12131A), onBackground = Color(0xFFE6E1E5),
+        surface = Color(0xFF12131A), onSurface = Color(0xFFE6E1E5),
+        surfaceVariant = Color(0xFF2B2D38), onSurfaceVariant = Color(0xFFC9C5CE),
+        surfaceContainerLowest = Color(0xFF242630), surfaceContainerLow = Color(0xFF191B23),
+        surfaceContainer = Color(0xFF1D1F28), surfaceContainerHigh = Color(0xFF272933),
+        surfaceContainerHighest = Color(0xFF30323D),
+        outline = Color(0xFF938F99), outlineVariant = Color(0xFF45464F),
     )
 }
 
@@ -62,7 +65,10 @@ fun AppTheme(content: @Composable () -> Unit) {
 @Composable
 fun headerBrush(): Brush {
     val p = if (Prefs.dynamic && Build.VERSION.SDK_INT >= 31) MaterialTheme.colorScheme.primary else Prefs.seed
-    return Brush.verticalGradient(listOf(lerp(p, Color.White, 0.12f), lerp(p, Color.Black, 0.38f)))
+    // En mode sombre l'en-tête est nettement plus sombre (comme l'ancienne app)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    return if (dark) Brush.verticalGradient(listOf(lerp(p, Color.Black, 0.6f), lerp(p, Color.Black, 0.8f)))
+    else Brush.verticalGradient(listOf(lerp(p, Color.White, 0.12f), lerp(p, Color.Black, 0.38f)))
 }
 
 /** Couleur d'un cours, stable pour une même matière (le préfixe CM / TD / TP est ignoré). */

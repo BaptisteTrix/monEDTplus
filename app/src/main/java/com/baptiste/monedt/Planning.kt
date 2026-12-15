@@ -473,15 +473,18 @@ fun DayList(day: LocalDate, week: List<Ade.Ev>, onClick: (Ade.Ev) -> Unit) {
         if (list.isNotEmpty() && day == now.toLocalDate() && now.toLocalTime() >= list.last().end) item {
             val c = MaterialTheme.colorScheme.primary
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 14.dp, vertical = 5.dp)) {
-                    Text(now.toLocalTime().format(hm), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                Box(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text(now.toLocalTime().format(hm), color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
-                Spacer(Modifier.width(12.dp))
-                Box(Modifier.size(12.dp).clip(CircleShape).background(c))
-                Box(Modifier.width(36.dp).height(2.dp).background(c))
-                Spacer(Modifier.width(10.dp))
-                Text("Fin des cours pour aujourd'hui", color = c, style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.size(10.dp).clip(CircleShape).background(c))
+                Box(Modifier.width(22.dp).height(2.dp).background(c))
+                Spacer(Modifier.width(8.dp))
+                // le texte rétrécit jusqu'à tenir en entier sur la ligne
+                var size by remember { mutableFloatStateOf(14f) }
+                Text("Fin des cours pour aujourd'hui", color = c, fontSize = size.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f),
+                    onTextLayout = { if (it.hasVisualOverflow && size > 9f) size = max(9f, size - 0.5f) })
             }
         }
         item { Spacer(Modifier.height(96.dp)) }

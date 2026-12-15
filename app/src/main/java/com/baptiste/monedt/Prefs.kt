@@ -3,6 +3,7 @@ package com.baptiste.monedt
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,6 +20,8 @@ object Prefs {
     var openWeek by mutableStateOf(false)
     var weekend by mutableStateOf(true)
     var bgVersion by mutableIntStateOf(0)
+    /** Voile de lisibilité posé sur l'image d'arrière-plan (0 = image nette, 1 = fond uni). */
+    var veil by mutableFloatStateOf(0.86f)
     var groups by mutableStateOf<List<Pair<Int, String>>>(emptyList())
 
     val palette: List<Pair<String, Color>> = listOf(
@@ -45,6 +48,7 @@ object Prefs {
         openWeek = sp.getBoolean("openWeek", false)
         weekend = sp.getBoolean("weekend", true)
         bgVersion = sp.getInt("bg", 0)
+        veil = sp.getFloat("veil", 0.86f)
         groups = sp.getString("groups", "").orEmpty().split(";").mapNotNull {
             val i = it.indexOf(':')
             if (i > 0) it.substring(0, i).toIntOrNull()?.let { id -> id to it.substring(i + 1) } else null
@@ -55,6 +59,7 @@ object Prefs {
         sp.edit()
             .putInt("theme", themeMode).putBoolean("dynamic", dynamic).putInt("seed", seedIndex)
             .putBoolean("openWeek", openWeek).putBoolean("weekend", weekend).putInt("bg", bgVersion)
+            .putFloat("veil", veil)
             .putString("groups", groups.joinToString(";") { "${it.first}:${it.second}" })
             .apply()
     }

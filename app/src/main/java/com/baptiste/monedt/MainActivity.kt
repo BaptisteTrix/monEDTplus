@@ -62,7 +62,7 @@ fun App() {
                 if (bg != null) Image(bg.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 Surface(
                     Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background.copy(alpha = if (bg != null) 0.86f else 1f),
+                    color = MaterialTheme.colorScheme.background.copy(alpha = if (bg != null) Prefs.veil else 1f),
                 ) { Root() }
             }
         }
